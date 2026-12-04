@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '8.3.9'
+}
+
+group = 'pzplus'
+version = '0.1.0'
+
+// Байткод под Java 17: работает и на 17, и на более новых JRE игры. Собирать можно любым JDK 17+.
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation 'org.ow2.asm:asm:9.11.1'
+    implementation 'org.ow2.asm:asm-tree:9.11.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+test { useJUnitPlatform() }
+
+shadowJar {
+    archiveFileName = 'pzplus-agent.jar'
+    // Своя копия ASM под другим пакетом, чтобы не конфликтовать с библиотеками игры.
+    relocate 'org.objectweb.asm', 'pzplus.shaded.asm'
+    manifest {
+        attributes(
+            'Premain-Class': 'pzplus.agent.PZPlusAgent',
+            'Agent-Class': 'pzplus.agent.PZPlusAgent',
+            'Can-Retransform-Classes': 'true',
+            'Implementation-Version': project.version
+        )
+    }
+}
+build.dependsOn shadowJar

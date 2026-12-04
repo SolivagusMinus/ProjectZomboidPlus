@@ -1,0 +1,5 @@
+name=Project Zomboid Plus
+id=ProjectZomboidPlus
+description=Scrap armor, scrap weapons, charged attacks, gore and visual tweaks. Personal project. Optional engine patch (pzplus-agent.jar) unlocks extra features.
+modversion=0.1.0
+versionMin=42.0.0
